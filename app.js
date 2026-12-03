@@ -1,28 +1,36 @@
-
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import "dotenv/config";
 
 import { conectarDB } from "./src/config/database.js";
+import authRoutes from "./src/routes/auth.routes.js";
+import userRoutes from "./src/routes/user.routes.js";
+import eventRoutes from "./src/routes/event.routes.js";
+import categoryRoutes from "./src/routes/category.routes.js";
 
 const app = express();
 const PORT = process.env.PORT || 3005;
 
+app.use(cors({
+  origin: "http://localhost:5173",
+  credentials: true,
+}));
 
-// Middlewares
-app.use(cors());
 app.use(express.json());
 app.use(cookieParser());
 
-// Ruta inicial para comprobar que la API funciona
 app.get("/", (req, res) => {
   res.status(200).json({
     mensaje: "API de eventos funcionando correctamente",
   });
 });
 
-// Inicio del servidor
+app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/events", eventRoutes);
+app.use("/api/categories", categoryRoutes);
+
 const iniciarServidor = async () => {
   try {
     await conectarDB();
@@ -37,5 +45,3 @@ const iniciarServidor = async () => {
 };
 
 iniciarServidor();
-
-
